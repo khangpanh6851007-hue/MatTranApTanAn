@@ -1,10 +1,8 @@
-name: Deploy ULTRA MEGA V4 to GitHub Pages
+name: Deploy website to GitHub Pages
 
 on:
   push:
-    branches:
-      - main
-      - master
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -23,25 +21,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Prepare website
-        run: |
-          mkdir -p _site
-          if [ -f "index_ultra_mega_v4_2026.html" ]; then
-            cp "index_ultra_mega_v4_2026.html" "_site/index.html"
-          elif [ -f "index.html" ]; then
-            cp "index.html" "_site/index.html"
-          else
-            echo "Không tìm thấy index_ultra_mega_v4_2026.html hoặc index.html"
-            exit 1
-          fi
-
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload Pages artifact
+      - name: Upload static website artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: .
 
   deploy:
     environment:

@@ -26,7 +26,7 @@
             }
         }
     </script>
-</head>
+<meta name="theme-color" content="#991b1b"><link rel="manifest" href="./manifest.webmanifest"></head>
 <body class="bg-slate-50 text-darkText font-sans antialiased">
 
     <!-- Header / Navigation -->
@@ -253,36 +253,26 @@
             return data ? JSON.parse(data) : DEFAULT_ARTICLES;
         }
 
-        // Render articles to DOM
+        // Render bài viết bằng DOM/textContent để tránh chèn HTML không an toàn.
         function renderArticles() {
             const container = document.getElementById('articles-container');
+            if (!container) return;
             const articles = getStoredArticles();
-            container.innerHTML = '';
-
+            container.replaceChildren();
             articles.forEach((art) => {
-                const articleHTML = `
-                    <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden transition hover:shadow-md mb-6">
-                        <div class="p-6 sm:p-8">
-                            <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 mb-3">
-                                <span class="bg-red-50 text-primary font-semibold px-2.5 py-1 rounded-md">${art.category}</span>
-                                <span><i class="fa-regular fa-calendar-days mr-1"></i> ${art.date}</span>
-                                <span><i class="fa-regular fa-user mr-1"></i> ${art.author}</span>
-                            </div>
-                            <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mb-4 leading-snug">
-                                ${art.title}
-                            </h3>
-                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
-                                ${art.content}
-                            </p>
-                            <div class="border-t border-slate-100 pt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                                <div class="text-xs text-slate-500">
-                                    Địa bàn: <span class="font-medium text-slate-700">Ấp Tân An, Xã Tân Thành Bình, Tỉnh Vĩnh Long</span>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-                `;
-                container.innerHTML += articleHTML;
+                const card = document.createElement('article');
+                card.className = 'article-card bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6';
+                const inner = document.createElement('div'); inner.className = 'p-6 sm:p-8';
+                const meta = document.createElement('div'); meta.className = 'flex flex-wrap items-center gap-3 text-xs text-slate-500 mb-3';
+                const category = document.createElement('span'); category.className = 'bg-red-50 text-primary font-semibold px-2.5 py-1 rounded-md'; category.textContent = art.category || 'Tin tức';
+                const date = document.createElement('span'); date.textContent = '▦ ' + (art.date || '');
+                const author = document.createElement('span'); author.textContent = '♙ ' + (art.author || 'Ban Công Tác Mặt Trận');
+                meta.append(category, date, author);
+                const title = document.createElement('h3'); title.className = 'text-xl sm:text-2xl font-bold text-slate-900 mb-4 leading-snug'; title.textContent = art.title || 'Bài viết';
+                const content = document.createElement('p'); content.className = 'text-slate-600 text-sm sm:text-base leading-relaxed mb-6 whitespace-pre-line'; content.textContent = art.content || '';
+                const footer = document.createElement('div'); footer.className = 'border-t border-slate-100 pt-4 text-xs text-slate-500';
+                footer.textContent = 'Địa bàn: Ấp Tân An, Xã Tân Thành Bình, Tỉnh Vĩnh Long';
+                inner.append(meta, title, content, footer); card.appendChild(inner); container.appendChild(card);
             });
         }
 
@@ -902,6 +892,7 @@
             <div class="grid sm:grid-cols-2 gap-3">
               <label class="text-xs font-bold text-slate-600">Danh mục<input id="v3-category-input" class="v3-field mt-1" value="Hoạt Động Ấp" required></label>
               <label class="text-xs font-bold text-slate-600">Tác giả<input id="v3-author-input" class="v3-field mt-1" value="Ban Công Tác Mặt Trận" required></label>
+              <label class="text-xs font-bold text-slate-600">Ngày đăng<input id="v3-date-input" type="date" class="v3-field mt-1"></label>
             </div>
             <label class="text-xs font-bold text-slate-600">Nội dung<textarea id="v3-content-input" class="v3-field mt-1" rows="5" required></textarea></label>
             <div class="flex flex-wrap gap-2 justify-end">
@@ -1002,7 +993,7 @@
   function editArticle(item){
     $('#v3-article-editor').classList.remove('hidden');$('#v3-editor-title').textContent='Chỉnh sửa bài viết';
     $('#v3-edit-id').value=item.id;$('#v3-title-input').value=item.title||'';$('#v3-category-input').value=item.category||'Hoạt Động Ấp';
-    $('#v3-author-input').value=item.author||'Ban Công Tác Mặt Trận';$('#v3-content-input').value=item.content||'';
+    $('#v3-author-input').value=item.author||'Ban Công Tác Mặt Trận';$('#v3-content-input').value=item.content||'';$('#v3-date-input').value=/^\d{2}\/\d{2}\/\d{4}$/.test(item.date||'')?item.date.split('/').reverse().join('-'):'';
     $('#v3-article-editor').scrollIntoView({behavior:'smooth',block:'start'});
   }
   function resetEditor(){$('#v3-article-form').reset();$('#v3-edit-id').value='';$('#v3-article-editor').classList.add('hidden');}
@@ -1010,7 +1001,7 @@
   $('#v3-cancel-edit').addEventListener('click',resetEditor);
   $('#v3-article-form').addEventListener('submit',event=>{
     event.preventDefault();const list=articles(),id=$('#v3-edit-id').value;
-    const item={id:id||Date.now(),title:$('#v3-title-input').value.trim(),category:$('#v3-category-input').value.trim(),author:$('#v3-author-input').value.trim(),content:$('#v3-content-input').value.trim(),date:new Date().toLocaleDateString('vi-VN')};
+    const item={id:id||Date.now(),title:$('#v3-title-input').value.trim(),category:$('#v3-category-input').value.trim(),author:$('#v3-author-input').value.trim(),content:$('#v3-content-input').value.trim(),date:($('#v3-date-input').value ? new Date($('#v3-date-input').value+'T12:00:00').toLocaleDateString('vi-VN') : new Date().toLocaleDateString('vi-VN'))};
     if(!item.title||!item.content)return;
     const index=list.findIndex(a=>String(a.id)===String(id));
     if(index>=0)list[index]={...list[index],...item};else list.unshift(item);
@@ -1062,5 +1053,267 @@
 })();
 </script>
 
+
+<!-- =========================================================
+     ULTRA MEGA V4 · RESPONSIVE + CONTENT PACK + SAFETY LAYER
+     Giữ nguyên dữ liệu người dùng; chỉ thêm bộ bài viết mẫu khi kho trống.
+========================================================== -->
+<style>
+  :root{--v4-red:#991b1b;--v4-gold:#f5c542;--v4-shadow:0 24px 70px rgba(15,23,42,.12)}
+  body{overflow-x:hidden}
+  .ultra-hero{background-image:linear-gradient(125deg,rgba(69,10,10,.96),rgba(185,28,28,.92) 55%,rgba(127,29,29,.96)),radial-gradient(circle at 80% 20%,rgba(250,204,21,.22),transparent 24rem)}
+  .ultra-glass,.mega-panel,.v3-card{box-shadow:0 12px 34px rgba(15,23,42,.055)}
+  .article-card,.v3-card,.mega-panel{border-radius:1.15rem}
+  button,a,input,select,textarea{touch-action:manipulation}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #facc15!important;outline-offset:3px}
+  img,svg,video{max-width:100%;height:auto}
+  #articles-container{display:grid;grid-template-columns:1fr;gap:1rem}
+  #articles-container article{margin-bottom:0;min-width:0}
+  .v4-banner{background:linear-gradient(135deg,#fff,#fff7ed);border:1px solid #fed7aa}
+  .dark-mode .v4-banner{background:#1f2937;border-color:#475569}
+  .v4-draft{display:inline-flex;align-items:center;border-radius:999px;padding:.25rem .65rem;background:#fff7ed;color:#9a3412;font-size:.68rem;font-weight:800}
+  @media(min-width:1100px){#articles-container{grid-template-columns:repeat(2,minmax(0,1fr))}#articles-container article{height:100%}}
+  @media(min-width:1800px){body{font-size:18px}.max-w-7xl{max-width:1600px}.max-w-5xl{max-width:1240px}}
+  @media(max-width:640px){.ultra-toolbar{top:64px}.ultra-toolbar>div{padding-top:.6rem;padding-bottom:.6rem}#v3-admin .v3-modal{max-height:96vh;border-radius:1rem}.v3-tab{font-size:.74rem;padding:.55rem .65rem}#articles-container article .p-6{padding:1.1rem}}
+  @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+  @media print{.v3-overlay,#v3-open-admin,.reading-progress,.mega-tools,.ultra-toolbar{display:none!important}#articles-container{display:block}#articles-container article{margin-bottom:1rem}}
+</style>
+
+<section class="max-w-5xl mx-auto px-4 pb-8">
+  <div class="v4-banner rounded-2xl p-5 sm:p-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <span class="text-xs font-extrabold tracking-widest text-primary">GÓI NỘI DUNG 2026 · V4</span>
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">10 bài viết dự kiến cuối năm 2026</h2>
+        <p class="text-sm text-slate-600 mt-1">Được thêm sẵn theo lịch từ 24/11 đến 31/12/2026. Đây là bản dự thảo tham khảo, cần xác minh và duyệt trước khi đăng chính thức.</p>
+      </div>
+      <span class="v4-draft">10 BÀI · BẢN NHÁP</span>
+    </div>
+  </div>
+</section>
+
+<section class="max-w-5xl mx-auto px-4 pb-10">
+  <div class="mega-panel p-5 sm:p-6">
+    <p class="text-xs font-extrabold tracking-widest uppercase text-primary">Lộ trình phát triển tiếp theo</p>
+    <h2 class="text-xl font-extrabold text-slate-900 mt-1 mb-4">Đề xuất tính năng cho các phiên bản sau</h2>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div class="v3-card"><b class="text-sm">01 · Duyệt bài nhiều cấp</b><p class="text-xs text-slate-600 mt-1">Người soạn → người kiểm duyệt → quản trị viên duyệt xuất bản, kèm lịch sử thay đổi.</p></div>
+      <div class="v3-card"><b class="text-sm">02 · Đồng bộ đám mây</b><p class="text-xs text-slate-600 mt-1">Cơ sở dữ liệu trung tâm, nhiều thiết bị và phân quyền tài khoản.</p></div>
+      <div class="v3-card"><b class="text-sm">03 · Thư viện hình ảnh</b><p class="text-xs text-slate-600 mt-1">Tải ảnh, chú thích, nén ảnh và quản lý quyền sử dụng hình ảnh.</p></div>
+      <div class="v3-card"><b class="text-sm">04 · Lịch và nhắc việc</b><p class="text-xs text-slate-600 mt-1">Lịch họp, ngày hội, hoạt động cộng đồng và nhắc lịch cho ban phụ trách.</p></div>
+      <div class="v3-card"><b class="text-sm">05 · Tiếp nhận góp ý</b><p class="text-xs text-slate-600 mt-1">Biểu mẫu phản ánh, mã tiếp nhận, trạng thái xử lý và bảo vệ dữ liệu cá nhân.</p></div>
+      <div class="v3-card"><b class="text-sm">06 · Báo cáo trực quan</b><p class="text-xs text-slate-600 mt-1">Biểu đồ theo tháng, danh mục, hoạt động và xuất PDF/Excel.</p></div>
+      <div class="v3-card"><b class="text-sm">07 · Thông báo đa kênh</b><p class="text-xs text-slate-600 mt-1">Thông báo website, email hoặc kênh chính thức khi có nội dung mới.</p></div>
+      <div class="v3-card"><b class="text-sm">08 · PWA ngoại tuyến</b><p class="text-xs text-slate-600 mt-1">Cài website như ứng dụng, bộ nhớ đệm và trải nghiệm khi mạng yếu.</p></div>
+      <div class="v3-card"><b class="text-sm">09 · Nhật ký kiểm toán</b><p class="text-xs text-slate-600 mt-1">Ghi nhận ai tạo, sửa, duyệt hoặc xóa nội dung trên máy chủ.</p></div>
+    </div>
+    <p class="text-xs text-slate-500 mt-4">Lưu ý bảo mật: phiên bản HTML hiện tại vẫn là ứng dụng lưu dữ liệu cục bộ trên trình duyệt. Không thể bảo vệ khóa quản trị thực sự bằng mã JavaScript phía trình duyệt. Muốn bảo mật vận hành cần xác thực và phân quyền ở máy chủ HTTPS.</p>
+  </div>
+</section>
+
+<script>
+(function(){
+  'use strict';
+  const ARTICLE_KEY='mttq_tanan_articles';
+  const seedArticles=[{"id": 900000, "title": "Tuyên truyền phát huy sức mạnh đại đoàn kết toàn dân tộc", "category": "Tuyên truyền - Vận động", "date": "24/11/2026", "author": "Ban Công Tác Mặt Trận", "content": "Dự kiến nội dung tuyên truyền về tinh thần đoàn kết, tương trợ và trách nhiệm cộng đồng. Ban Công tác Mặt trận có thể phối hợp các tổ chức thành viên phổ biến chủ trương, vận động người dân tham gia các hoạt động phù hợp tại khu dân cư. Nội dung và thời gian triển khai cần được rà soát, thống nhất trước khi công bố chính thức.", "status": "draft"}, {"id": 900001, "title": "Vận động giữ gìn vệ sinh môi trường và cảnh quan nông thôn", "category": "Môi trường - Nông thôn mới", "date": "30/11/2026", "author": "Ban Công Tác Mặt Trận", "content": "Dự kiến vận động các hộ gia đình cùng giữ gìn vệ sinh trước nhà, thu gom rác đúng nơi quy định, khơi thông dòng chảy và chăm sóc cây xanh. Khuyến khích thực hiện thường xuyên, phù hợp điều kiện thực tế và bảo đảm an toàn khi tham gia.", "status": "draft"}, {"id": 900002, "title": "Phát huy vai trò tự quản, xây dựng khu dân cư an toàn", "category": "An ninh - Trật tự", "date": "05/12/2026", "author": "Ban Công Tác Mặt Trận", "content": "Bài viết dự kiến tuyên truyền tinh thần tự quản, ý thức chấp hành pháp luật và trách nhiệm cùng xây dựng khu dân cư an toàn. Người dân được khuyến khích thông tin kịp thời cho cơ quan có thẩm quyền khi phát hiện sự việc cần hỗ trợ; không tự ý đăng tải thông tin chưa kiểm chứng.", "status": "draft"}, {"id": 900003, "title": "Quan tâm chăm lo hộ có hoàn cảnh khó khăn dịp cuối năm", "category": "An sinh xã hội", "date": "10/12/2026", "author": "Ban Công Tác Mặt Trận", "content": "Dự kiến rà soát nhu cầu hỗ trợ an sinh trên tinh thần công khai, đúng đối tượng và tôn trọng quyền riêng tư. Việc vận động, tiếp nhận và trao hỗ trợ (nếu tổ chức) cần thực hiện theo kế hoạch được cấp có thẩm quyền thống nhất và có thông tin minh bạch.", "status": "draft"}, {"id": 900004, "title": "Tuyên truyền thực hiện nếp sống văn minh trong cộng đồng", "category": "Đời sống văn hóa", "date": "15/12/2026", "author": "Ban Công Tác Mặt Trận", "content": "Dự kiến chia sẻ các nội dung về ứng xử văn minh, giữ gìn tình làng nghĩa xóm, thực hiện quy ước khu dân cư và xây dựng gia đình văn hóa. Khuyến khích mỗi người dân bắt đầu từ những hành động thiết thực trong đời sống hằng ngày.", "status": "draft"}, {"id": 900005, "title": "Phát huy tinh thần tương thân tương ái, sẻ chia trong cộng đồng", "category": "Đại đoàn kết", "date": "20/12/2026", "author": "Ban Công Tác Mặt Trận", "content": "Bài viết dự kiến vận động tinh thần sẻ chia, giúp đỡ lẫn nhau bằng những việc làm phù hợp, tự nguyện và đúng quy định. Mọi hoạt động quyên góp hoặc hỗ trợ cần có đầu mối tiếp nhận rõ ràng, công khai mục đích và kết quả.", "status": "draft"}, {"id": 900006, "title": "Tăng cường tuyên truyền phòng cháy, chữa cháy tại hộ gia đình", "category": "An toàn cộng đồng", "date": "24/12/2026", "author": "Ban Công Tác Mặt Trận", "content": "Dự kiến nhắc nhở người dân kiểm tra thiết bị điện, sử dụng nguồn lửa an toàn, sắp xếp lối thoát nạn và trang bị kiến thức xử lý tình huống ban đầu. Khi xảy ra sự cố, ưu tiên thoát hiểm và liên hệ lực lượng chức năng; không tự xử lý vượt khả năng.", "status": "draft"}, {"id": 900007, "title": "Tổng hợp ý kiến nhân dân, nâng cao chất lượng hoạt động ở khu dân cư", "category": "Dân chủ cơ sở", "date": "27/12/2026", "author": "Ban Công Tác Mặt Trận", "content": "Dự kiến khuyến khích người dân đóng góp ý kiến xây dựng, phản ánh vấn đề thiết thực và tham gia các buổi sinh hoạt cộng đồng khi có thông báo. Ý kiến cần được tiếp nhận, tổng hợp và chuyển đúng cơ quan hoặc bộ phận có trách nhiệm.", "status": "draft"}, {"id": 900008, "title": "Nhìn lại phong trào thi đua và những việc làm thiết thực năm 2026", "category": "Thi đua - Tổng kết", "date": "29/12/2026", "author": "Ban Công Tác Mặt Trận", "content": "Bài viết dự kiến tổng hợp các nội dung, mô hình và hoạt động đã được xác minh trong năm 2026. Khi hoàn thiện, cần bổ sung số liệu, hình ảnh được phép sử dụng và kết quả thực tế; không công bố thành tích hoặc số liệu chưa có căn cứ.", "status": "draft"}, {"id": 900009, "title": "Thông điệp cuối năm: đoàn kết, trách nhiệm và cùng hướng tới năm mới", "category": "Thông tin cộng đồng", "date": "31/12/2026", "author": "Ban Công Tác Mặt Trận", "content": "Nhân dịp khép lại năm 2026, dự kiến gửi lời cảm ơn đến các tổ chức, cá nhân đã đồng hành cùng hoạt động cộng đồng. Tiếp tục phát huy tinh thần đoàn kết, trách nhiệm, dân chủ và chung sức xây dựng khu dân cư ngày càng văn minh, nghĩa tình.", "status": "draft"}];
+  try{
+    const current=JSON.parse(localStorage.getItem(ARTICLE_KEY)||'null');
+    // Không ghi đè bất kỳ dữ liệu bài viết hiện có nào của người dùng.
+    const legacyDefault=[{
+      id:1,
+      title:'Ấp Tân An đẩy mạnh phong trào "Toàn dân đoàn kết xây dựng nông thôn mới, đô thị văn minh"',
+      category:'Hoạt Động Ấp',date:'09/09/2026',author:'Ban Công Tác Mặt Trận',
+      content:'Thực hiện chương trình phối hợp và thống nhất hành động năm 2026, Ban Công tác Mặt trận ấp Tân An, xã Tân Thành Bình đã triển khai nhiều mô hình thiết thực nhằm nâng cao chất lượng đời sống vật chất và tinh thần cho nhân dân. Điểm nhấn là công tác vận động nhân dân chỉnh trang cảnh quan môi trường, phát quang bụi rậm tuyến đường giao thông nông thôn và xây dựng tuyến đường sáng - xanh - sạch - đẹp.'
+    }];
+    const base=Array.isArray(current)?current:(current===null?legacyDefault:legacyDefault);
+    const known=new Set(base.map(item=>String(item&&item.id)));
+    const missing=seedArticles.filter(item=>!known.has(String(item.id)));
+    if(missing.length||!Array.isArray(current))localStorage.setItem(ARTICLE_KEY,JSON.stringify([...base,...missing]));
+  }catch(error){console.warn('Không thể khởi tạo nội dung mẫu:',error)}
+  // Hiển thị cảnh báo nếu trình duyệt không hỗ trợ lưu trữ.
+  try{localStorage.setItem('__mttq_test__','1');localStorage.removeItem('__mttq_test__')}
+  catch(error){console.warn('LocalStorage không khả dụng; cần bật bộ nhớ trình duyệt để lưu bài viết.')}
+  // Đồng bộ thống kê khi bài viết thay đổi ở các công cụ quản trị.
+  window.addEventListener('storage',event=>{
+    if(event.key===ARTICLE_KEY)window.dispatchEvent(new CustomEvent('mttq:articles-updated'));
+  });
+  // Tự đóng bảng quản trị khi không hoạt động trong 15 phút (bảo vệ màn hình dùng chung).
+  const adminPanel=document.getElementById('v3-admin');
+  let adminIdleTimer=null;
+  function closeAdminOnIdle(){
+    if(adminPanel&&adminPanel.classList.contains('open')){
+      adminPanel.classList.remove('open');
+      document.body.style.overflow='';
+      const notice=document.createElement('div');
+      notice.className='mega-toast';notice.textContent='Bảng quản trị đã tự đóng sau thời gian không hoạt động.';
+      document.body.appendChild(notice);setTimeout(()=>notice.remove(),3200);
+    }
+  }
+  function resetAdminIdle(){
+    if(adminIdleTimer)clearTimeout(adminIdleTimer);
+    if(adminPanel&&adminPanel.classList.contains('open'))adminIdleTimer=setTimeout(closeAdminOnIdle,15*60*1000);
+  }
+  ['click','keydown','touchstart','mousemove'].forEach(type=>document.addEventListener(type,resetAdminIdle,{passive:true}));
+  const adminObserver=adminPanel?new MutationObserver(resetAdminIdle):null;
+  if(adminObserver)adminObserver.observe(adminPanel,{attributes:true,attributeFilter:['class']});
+
+})();
+</script>
+
+
+<!-- ULTRA SUPER V5 WORKSPACE -->
+<style>
+.v5-wrap{max-width:1100px;margin:0 auto;padding:24px 16px 56px}
+.v5-panel{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:18px;box-shadow:0 12px 34px rgba(15,23,42,.06)}
+.v5-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.v5-btn{border-radius:10px;padding:10px 14px;font-size:13px;font-weight:750;border:1px solid #cbd5e1}
+.v5-primary{background:#b91c1c;color:white;border-color:#b91c1c}
+.v5-input{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:white;color:#111827}
+.v5-tag{font-size:11px;font-weight:800;padding:4px 8px;border-radius:99px;background:#fef3c7;color:#92400e}
+.v5-listitem{border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:8px}
+.v5-muted{font-size:12px;color:#64748b}
+.dark-mode .v5-panel,.dark-mode .v5-listitem{background:#111827;color:#e5e7eb;border-color:#334155}
+.dark-mode .v5-input{background:#0f172a;color:#e5e7eb;border-color:#475569}
+@media(max-width:640px){.v5-wrap{padding:18px 12px 40px}.v5-panel{padding:14px}}
+</style>
+<section class="v5-wrap" id="v5-workspace">
+ <div class="rounded-2xl bg-gradient-to-r from-slate-950 via-red-950 to-red-800 text-white p-6 mb-5">
+  <span class="text-xs font-extrabold tracking-widest text-amber-300">ULTRA SUPER · V5 · 2026</span>
+  <h2 class="text-2xl sm:text-3xl font-black mt-2">Trung tâm điều hành cộng đồng</h2>
+  <p class="text-sm text-red-100 mt-2 max-w-3xl">Quy trình biên tập, duyệt nội dung, lịch công tác, thư viện tư liệu và tiếp nhận phản ánh. Phiên bản hiện tại cung cấp chế độ mô phỏng cục bộ; kết nối Firebase cần cấu hình dự án và quy tắc bảo mật riêng.</p>
+  <div class="flex flex-wrap gap-2 mt-4">
+   <button class="v5-btn v5-primary" id="v5-open">Mở trung tâm V5</button>
+   <span class="v5-tag">LOCAL DEMO · CHƯA KẾT NỐI CLOUD</span>
+  </div>
+ </div>
+ <div class="v5-grid">
+  <div class="v5-panel"><div class="text-xs text-slate-500">Quy trình duyệt</div><div class="text-2xl font-black text-primary" id="v5-pending-count">0</div><div class="v5-muted">Bài chờ duyệt</div></div>
+  <div class="v5-panel"><div class="text-xs text-slate-500">Phản ánh</div><div class="text-2xl font-black text-primary" id="v5-feedback-count">0</div><div class="v5-muted">Phiếu đã tiếp nhận trên thiết bị</div></div>
+  <div class="v5-panel"><div class="text-xs text-slate-500">Lịch sắp tới</div><div class="text-2xl font-black text-primary" id="v5-event-count">0</div><div class="v5-muted">Sự kiện đã ghi nhận</div></div>
+ </div>
+</section>
+<div id="v5-modal" class="v3-overlay" role="dialog" aria-modal="true" aria-label="Trung tâm điều hành V5">
+ <div class="v3-modal">
+  <div class="sticky top-0 z-20 bg-white/95 border-b border-slate-200 p-4 flex items-center justify-between gap-3">
+   <div><div class="text-xs font-bold text-primary">ULTRA SUPER V5</div><h2 class="text-xl font-black text-slate-900">Bảng điều hành</h2></div>
+   <button id="v5-close" class="v5-btn" type="button">Đóng ✕</button>
+  </div>
+  <div class="p-4 sm:p-6 space-y-4">
+   <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">Bản chạy ngay này dùng LocalStorage để minh họa quy trình. Vai trò chọn tại đây KHÔNG phải xác thực thật và không bảo vệ dữ liệu trước người biết kỹ thuật. Không nhập thông tin cá nhân nhạy cảm. Firebase Authentication + Firestore Rules + Storage Rules phải được bật trước khi sử dụng chính thức.</div>
+   <div class="flex flex-wrap gap-2 items-end">
+    <label class="text-xs font-bold">Vai trò mô phỏng<select id="v5-role" class="v5-input mt-1"><option value="editor">Biên tập viên</option><option value="deputy">Phó ban</option><option value="chair">Chủ tịch</option></select></label>
+    <span class="v5-muted" id="v5-role-hint">Biên tập viên: soạn nội dung, gửi duyệt.</span>
+   </div>
+   <div class="flex flex-wrap gap-2" id="v5-tabs">
+    <button class="v5-btn v5-primary" data-v5-tab="approval">Duyệt bài</button>
+    <button class="v5-btn" data-v5-tab="calendar">Lịch công tác</button>
+    <button class="v5-btn" data-v5-tab="feedback">Phản ánh</button>
+    <button class="v5-btn" data-v5-tab="media">Thư viện</button>
+    <button class="v5-btn" data-v5-tab="reports">Báo cáo & nhật ký</button>
+    <button class="v5-btn" data-v5-tab="cloud">Firebase & PWA</button>
+   </div>
+   <section data-v5-page="approval" class="v5-page">
+    <h3 class="font-bold text-lg mb-2">Hàng đợi bài viết</h3><p class="v5-muted mb-3">Bài dự thảo phải được gửi duyệt; chỉ vai trò Chủ tịch/Phó ban mô phỏng mới có nút phê duyệt.</p>
+    <div id="v5-approval-list"></div>
+   </section>
+   <section data-v5-page="calendar" class="v5-page hidden">
+    <h3 class="font-bold text-lg mb-3">Lịch công tác và họp</h3>
+    <form id="v5-event-form" class="v5-panel grid sm:grid-cols-2 gap-3">
+     <label class="text-xs font-bold sm:col-span-2">Tên hoạt động<input id="v5-event-name" class="v5-input mt-1" required maxlength="160"></label>
+     <label class="text-xs font-bold">Ngày<input id="v5-event-date" type="date" class="v5-input mt-1" required></label>
+     <label class="text-xs font-bold">Giờ<input id="v5-event-time" type="time" class="v5-input mt-1"></label>
+     <label class="text-xs font-bold sm:col-span-2">Địa điểm<input id="v5-event-place" class="v5-input mt-1" maxlength="200"></label>
+     <button class="v5-btn v5-primary sm:col-span-2">Lưu lịch</button>
+    </form><div id="v5-events"></div>
+   </section>
+   <section data-v5-page="feedback" class="v5-page hidden">
+    <h3 class="font-bold text-lg mb-2">Tiếp nhận phản ánh người dân</h3>
+    <p class="v5-muted mb-3">Bản demo lưu trên thiết bị. Không yêu cầu số CCCD, địa chỉ nhà chi tiết hoặc dữ liệu nhạy cảm.</p>
+    <form id="v5-feedback-form" class="v5-panel grid gap-3">
+     <input id="v5-feedback-topic" class="v5-input" placeholder="Chủ đề phản ánh" maxlength="120" required>
+     <textarea id="v5-feedback-body" class="v5-input" rows="4" placeholder="Nội dung phản ánh" maxlength="3000" required></textarea>
+     <button class="v5-btn v5-primary">Ghi nhận phản ánh</button>
+    </form><div id="v5-feedback-list"></div>
+   </section>
+   <section data-v5-page="media" class="v5-page hidden">
+    <h3 class="font-bold text-lg mb-2">Thư viện ảnh và video</h3>
+    <p class="v5-muted mb-3">Chọn tệp để xem trước trong phiên hiện tại. Tải lên cloud cần Firebase Storage, xác thực và giới hạn dung lượng.</p>
+    <input id="v5-media-files" class="v5-input" type="file" accept="image/*,video/*" multiple>
+    <div id="v5-media-preview" class="grid grid-cols-2 md:grid-cols-3 gap-3 mt-3"></div>
+   </section>
+   <section data-v5-page="reports" class="v5-page hidden">
+    <h3 class="font-bold text-lg mb-2">Báo cáo và nhật ký quản trị</h3>
+    <div class="flex flex-wrap gap-2 mb-3"><button id="v5-export-json" class="v5-btn">Xuất dữ liệu JSON</button><button id="v5-export-csv" class="v5-btn">Xuất danh sách CSV</button><button id="v5-export-xls" class="v5-btn">Xuất Excel (.xls)</button><button id="v5-print" class="v5-btn">In / Lưu PDF</button></div>
+    <div id="v5-audit" class="space-y-2"></div>
+   </section>
+   <section data-v5-page="cloud" class="v5-page hidden">
+    <h3 class="font-bold text-lg mb-2">Kết nối Firebase & cài đặt PWA</h3>
+    <p class="v5-muted mb-3">Nhập Firebase Web App config của dự án. Config web không phải bí mật; quyền truy cập phải được bảo vệ bằng Authentication và Security Rules.</p>
+    <div class="v5-panel grid gap-2">
+     <label class="text-xs font-bold">API Key<input id="v5-f-api" class="v5-input mt-1" autocomplete="off"></label>
+     <label class="text-xs font-bold">Auth Domain<input id="v5-f-auth" class="v5-input mt-1"></label>
+     <label class="text-xs font-bold">Project ID<input id="v5-f-project" class="v5-input mt-1"></label>
+     <label class="text-xs font-bold">Storage Bucket<input id="v5-f-storage" class="v5-input mt-1"></label>
+     <label class="text-xs font-bold">App ID<input id="v5-f-app" class="v5-input mt-1"></label>
+     <button id="v5-save-firebase" class="v5-btn v5-primary">Lưu cấu hình trên trình duyệt</button>
+     <p id="v5-firebase-status" class="v5-muted">Chưa kết nối Firebase.</p>
+    </div>
+    <div class="v5-panel mt-3"><b class="text-sm">PWA</b><p class="v5-muted my-2">Đã chuẩn bị manifest và service worker trong bộ file V5. Cần chạy qua HTTPS hoặc localhost rồi chọn “Cài ứng dụng” từ trình duyệt.</p><button id="v5-install" class="v5-btn">Cài ứng dụng (nếu trình duyệt hỗ trợ)</button></div>
+   </section>
+  </div>
+ </div>
+</div>
+<script>
+(()=>{'use strict';
+ const $=s=>document.querySelector(s), KEY='mttq_v5_', get=(k,d=[])=>{try{return JSON.parse(localStorage.getItem(KEY+k)||'null')??d}catch{return d}}, put=(k,v)=>localStorage.setItem(KEY+k,JSON.stringify(v));
+ let role='editor', installPrompt=null;
+ const log=(action,detail='')=>{const a=get('audit');a.unshift({at:new Date().toLocaleString('vi-VN'),role,action,detail});put('audit',a.slice(0,300));renderAudit()};
+ const roleText={editor:'Biên tập viên: soạn nội dung, gửi duyệt.',deputy:'Phó ban: kiểm duyệt và phê duyệt nội dung.',chair:'Chủ tịch: phê duyệt, quản lý quy trình và báo cáo.'};
+ const modal=$('#v5-modal');
+ $('#v5-open').onclick=()=>{modal.classList.add('open');refresh()};
+ $('#v5-close').onclick=()=>modal.classList.remove('open');
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
+ $('#v5-role').onchange=e=>{role=e.target.value;$('#v5-role-hint').textContent=roleText[role];renderApproval()};
+ $('#v5-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v5-tab]');if(!b)return;document.querySelectorAll('[data-v5-page]').forEach(p=>p.classList.toggle('hidden',p.dataset.v5Page!==b.dataset.v5Tab));document.querySelectorAll('[data-v5-tab]').forEach(x=>x.classList.toggle('v5-primary',x===b))});
+ function articles(){try{return JSON.parse(localStorage.getItem('mttq_tanan_articles')||'[]')}catch{return []}}
+ function saveArticles(a){localStorage.setItem('mttq_tanan_articles',JSON.stringify(a));window.dispatchEvent(new Event('storage'));log('Cập nhật bài viết',a.length+' bài');}
+ function renderApproval(){const host=$('#v5-approval-list');host.replaceChildren();const list=articles();let pending=0;
+ list.forEach((a,i)=>{const status=a.status||'draft';if(status!=='published')pending++;const row=document.createElement('div');row.className='v5-listitem';
+ const title=document.createElement('b');title.className='text-sm';title.textContent=a.title||'Bài viết';
+ const meta=document.createElement('p');meta.className='v5-muted my-1';meta.textContent=(a.category||'Tin tức')+' · '+(a.date||'')+' · Trạng thái: '+status;
+ row.append(title,meta);
+ const actions=document.createElement('div');actions.className='flex flex-wrap gap-2 mt-2';
+ const add=(label,fn,allowed=true)=>{const b=document.createElement('button');b.type='button';b.className='v5-btn';b.textContent=label;b.disabled=!allowed;b.style.opacity=allowed?'1':'.4';b.onclick=fn;actions.append(b)};
+ if(status==='published')add('Đã xuất bản',()=>{},false);
+ else if(status==='pending') {add('Phê duyệt & xuất bản',()=>{if(!['chair','deputy'].includes(role)){alert('Vai trò hiện tại không có quyền duyệt.');return}const all=articles();all[i]={...all[i],status:'published',approvedBy:role,approvedAt:new Date().toISOString()};saveArticles(all);renderApproval();refreshCounts();},['chair','deputy'].includes(role));add('Trả về chỉnh sửa',()=>{const all=articles();all[i]={...all[i],status:'draft'};saveArticles(all);renderApproval();},['chair','deputy'].includes(role))}
+ else add('Gửi duyệt',()=>{const all=articles();all[i]={...all[i],status:'pending'};saveArticles(all);renderApproval();},['editor','deputy','chair'].includes(role));
+ row.append(actions);host.append(row);
+ });
+ $('#v5-pending-count').textContent=pending;
+ if(!list.length)host.textContent='Chưa có bài viết. Hãy tạo bài viết từ bảng quản trị V3.';
+ }
+ $('#v5-event-form').onsubmit=e=>{e.preventDefault();const list=get('events');list.push({id:Date.now(),name:$('#v5-event-name').value.trim(),date:$('#v5-event-date').value,time:$('#v5-event-time').value,place:$('#v5-event-place').value.trim()});put('events',list);e.target.reset();log('Thêm lịch công tác');renderEvents();refreshCounts()};
+ function renderEvents(){const host=$('#v5-events');host.replaceChildren();get('events').sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{const d=document.createElement('div');d.className='v5-listitem';d.textContent=[x.date,x.time,x.name,x.place].filter(Boolean).join(' · ');host.append(d)})}
+ $('#v5-feedback-form').onsubmit=e=>{e.preventDefault();const list=get('feedback');list.unshift({id:Date.now(),topic:$('#v5-feedback-topic').value.trim(),body:$('#v5-feedback-body').value.trim(),at:new Date().toISOString(),status:'Mới tiếp nhận'});put('feedback',list);e.target.reset();log('Tiếp nhận phản ánh');renderFeedback();refreshCounts();alert('Đã ghi nhận trên thiết bị này. Đây chưa phải gửi đến cơ quan qua mạng.')};
+ function renderFeedback(){const host=$('#v5-feedback-list');host.replaceChildren();get('feedback').forEach(x=>{const d=document.createElement('div');d.className='v5-listitem';const b=document.createElement('b');b.textContent=x.topic;const p=document.createElement('p');p.className='text-sm mt-1';p.textContent=x.body;const m=document.createElement('p');m.className='v5-muted mt-1';m.textContent=new Date(x.at).toLocaleString('vi-VN')+' · '+x.status;d.append(b,p,m);host.append(d)});}
+ $('#v5-media-files').onchange=e=>{const host=$('#v5-media-preview');host.replaceChildren();[...e.target.files].slice(0,12).forEach(f=>{const url=URL.createObjectURL(f),wrap=document.createElement('div');wrap.className='v5-listitem';let el;if(f.type.startsWith('image/')){el=document.createElement('img');el.src=url;el.alt=f.name;el.className='w-full rounded-lg object-cover max-h-48'}else if(f.type.startsWith('video/')){el=document.createElement('video');el.src=url;el.controls=true;el.className='w-full rounded-lg max-h-48'}else return;const p=document.createElement('p');p.className='v5-muted mt-2';p.textContent=f.name;wrap.append(el,p);host.append(wrap)})};
+ function renderAudit(){const host=$('#v5-audit');if(!host)return;host.replaceChildren();get('audit').slice(0,80).forEach(x=>{const p=document.createElement('p');p.className='v5-listitem text-xs';p.textContent=x.at+' · '+x.role+' · '+x.action+' · '+x.detail;host.append(p)})}
+ function download(name,data,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+ $('#v5-export-json').onclick=()=>{const data={articles:articles(),events:get('events'),feedback:get('feedback'),audit:get('audit'),exportedAt:new Date().toISOString()};download('mttq-v5-backup.json',JSON.stringify(data,null,2),'application/json');log('Xuất JSON')};
+ $('#v5-export-csv').onclick=()=>{const rows=[['Tiêu đề','Danh mục','Ngày','Trạng thái'],...articles().map(a=>[a.title,a.category,a.date,a.status||'draft'])];download('mttq-v5-articles.csv','\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8');log('Xuất CSV')};
+ $('#v5-export-xls').onclick=()=>{const rows=[['Tiêu đề','Danh mục','Ngày','Tác giả','Trạng thái','Nội dung'],...articles().map(a=>[a.title,a.category,a.date,a.author,a.status||'draft',a.content])];const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');const table='<table>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>';download('bao-cao-mttq-tan-an.xls','<html><head><meta charset="UTF-8"></head><body>'+table+'</body></html>','application/vnd.ms-excel;charset=utf-8');log('Xuất Excel dạng bảng .xls')};
+ $('#v5-print').onclick=()=>{log('In báo cáo');window.print()};
+ $('#v5-save-firebase').onclick=()=>{const cfg={apiKey:$('#v5-f-api').value.trim(),authDomain:$('#v5-f-auth').value.trim(),projectId:$('#v5-f-project').value.trim(),storageBucket:$('#v5-f-storage').value.trim(),appId:$('#v5-f-app').value.trim()};localStorage.setItem(KEY+'firebase_config',JSON.stringify(cfg));$('#v5-firebase-status').textContent='Đã lưu cấu hình trên trình duyệt; chưa khởi tạo SDK hoặc đồng bộ cloud. Cần triển khai xác thực và Security Rules.';log('Lưu cấu hình Firebase')};
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
+ $('#v5-install').onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null}else alert('Nếu trình duyệt hỗ trợ, mở menu trình duyệt và chọn “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính”.')};
+ function refreshCounts(){const a=articles();$('#v5-event-count').textContent=get('events').length;$('#v5-feedback-count').textContent=get('feedback').length;$('#v5-pending-count').textContent=a.filter(x=>(x.status||'draft')!=='published').length}
+ function refresh(){renderApproval();renderEvents();renderFeedback();renderAudit();refreshCounts()}
+ refresh();
+})();
+</script>
+<script>
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
 </body>
+</html>
 </html>
