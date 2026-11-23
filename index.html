@@ -70,7 +70,7 @@
     </header>
 
     <!-- Hero Section -->
-    <section id="home" class="relative bg-gradient-to-br from-red-900 via-primary to-red-800 text-white py-20 px-4 overflow-hidden">
+    <section id="home" class="ultra-hero relative bg-gradient-to-br from-red-900 via-primary to-red-800 text-white py-20 px-4 overflow-hidden">
         <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#ffcc00_1px,transparent_1px)] [background-size:16px_16px]"></div>
         <div class="max-w-5xl mx-auto text-center relative z-10">
             <span class="inline-block bg-white/10 backdrop-blur-md text-secondary text-xs sm:text-sm font-semibold px-4 py-1.5 rounded-full mb-4 uppercase tracking-wider border border-white/20">
@@ -341,5 +341,726 @@
         // Initial render on page load
         window.addEventListener('DOMContentLoaded', renderArticles);
     </script>
+
+<!-- =========================================================
+     ULTRA 2026 UPGRADE LAYER
+     Giữ nguyên nội dung và chức năng cũ; bổ sung giao diện,
+     tiện ích đọc tin, tìm kiếm, lọc, chia sẻ và truy cập nhanh.
+========================================================== -->
+<style>
+  :root { --ultra-red:#b91c1c; --ultra-gold:#facc15; --ultra-ink:#111827; }
+  html { scroll-padding-top: 90px; }
+  body { background:
+    radial-gradient(circle at 10% 5%, rgba(254,226,226,.55), transparent 28rem),
+    linear-gradient(180deg,#f8fafc 0%,#eef2f7 100%); }
+  header { backdrop-filter: blur(16px); background:rgba(255,255,255,.94)!important; }
+  .ultra-glass { background:rgba(255,255,255,.78); border:1px solid rgba(255,255,255,.8);
+    box-shadow:0 18px 50px rgba(15,23,42,.08); backdrop-filter:blur(16px); }
+  .ultra-hero { position:relative; isolation:isolate; }
+  .ultra-hero:after { content:""; position:absolute; inset:auto -10% -55% -10%; height:75%;
+    background:radial-gradient(ellipse,rgba(250,204,21,.18),transparent 65%); z-index:-1; }
+  .ultra-btn { transition:transform .2s ease,box-shadow .2s ease,filter .2s ease; }
+  .ultra-btn:hover { transform:translateY(-2px); box-shadow:0 12px 24px rgba(127,29,29,.18); }
+  .article-card { transition:transform .22s ease,box-shadow .22s ease; }
+  .article-card:hover { transform:translateY(-3px); box-shadow:0 18px 38px rgba(15,23,42,.10); }
+  .ultra-toolbar { position:sticky; top:64px; z-index:30; }
+  .ultra-focus :focus-visible { outline:3px solid #facc15; outline-offset:3px; }
+  .dark-mode { background:#0b1220!important; color:#e5e7eb!important; }
+  .dark-mode header,.dark-mode .ultra-glass,.dark-mode article,.dark-mode #contact .bg-white {
+    background:#111827!important; color:#e5e7eb!important; border-color:#334155!important; }
+  .dark-mode h1,.dark-mode h2,.dark-mode h3,.dark-mode p,.dark-mode span { }
+  .dark-mode .text-slate-900,.dark-mode .text-slate-800,.dark-mode .text-slate-700,
+  .dark-mode .text-slate-600,.dark-mode .text-slate-500 { color:#cbd5e1!important; }
+  @media (min-width: 1600px) { body { font-size:17px; } .max-w-7xl { max-width:1440px; } }
+  @media (prefers-reduced-motion: reduce) { *,*:before,*:after { scroll-behavior:auto!important; transition:none!important; } }
+</style>
+
+<!-- Thanh tiện ích mới -->
+<div class="ultra-toolbar bg-white/90 border-b border-slate-200/70 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+    <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-600">
+      <span class="inline-flex items-center gap-2 font-semibold text-primary"><i class="fa-solid fa-sparkles"></i> ULTRA 2026</span>
+      <span class="hidden sm:inline">•</span><span id="live-clock" aria-live="off">Đang cập nhật thời gian…</span>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="theme-toggle" class="ultra-btn rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold" type="button">
+        <i class="fa-solid fa-moon mr-1"></i> Giao diện tối
+      </button>
+      <button id="font-down" class="ultra-btn rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold" type="button" aria-label="Giảm cỡ chữ">A−</button>
+      <button id="font-up" class="ultra-btn rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold" type="button" aria-label="Tăng cỡ chữ">A+</button>
+      <button id="print-page" class="ultra-btn rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold" type="button"><i class="fa-solid fa-print mr-1"></i> In trang</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bảng điều khiển tin tức -->
+<section class="max-w-5xl mx-auto px-4 pt-8" aria-label="Công cụ tìm kiếm bài viết">
+  <div class="ultra-glass rounded-2xl p-4 sm:p-5">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-3">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-primary">Trung tâm thông tin</p>
+        <h2 class="text-lg font-bold text-slate-900">Tra cứu nhanh bài viết</h2>
+      </div>
+      <span id="article-count" class="text-xs font-semibold rounded-full bg-red-50 text-primary px-3 py-2">Đang tải bài viết…</span>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2">
+      <label class="relative block">
+        <span class="sr-only">Tìm kiếm bài viết</span>
+        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+        <input id="article-search" type="search" placeholder="Tìm theo tiêu đề, nội dung, danh mục, tác giả…"
+          class="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-200">
+      </label>
+      <select id="article-sort" class="rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm">
+        <option value="newest">Mới nhất trước</option><option value="oldest">Cũ nhất trước</option><option value="az">Tiêu đề A–Z</option>
+      </select>
+    </div>
+    <div class="mt-3 flex flex-wrap gap-2" id="category-filters">
+      <button type="button" data-category="all" class="category-filter rounded-full bg-primary text-white px-3 py-1.5 text-xs font-semibold">Tất cả</button>
+    </div>
+  </div>
+</section>
+
+<!-- Tiện ích công dân -->
+<section class="max-w-5xl mx-auto px-4 py-8">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div class="ultra-glass rounded-2xl p-5">
+      <div class="w-11 h-11 rounded-xl bg-red-50 text-primary grid place-items-center text-lg mb-3"><i class="fa-solid fa-bullhorn"></i></div>
+      <h3 class="font-bold text-slate-900 mb-1">Thông báo cộng đồng</h3>
+      <p class="text-sm text-slate-600">Cập nhật lịch họp, hoạt động và thông tin cần thiết của khu dân cư.</p>
+    </div>
+    <div class="ultra-glass rounded-2xl p-5">
+      <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 grid place-items-center text-lg mb-3"><i class="fa-solid fa-calendar-check"></i></div>
+      <h3 class="font-bold text-slate-900 mb-1">Lịch hoạt động</h3>
+      <p class="text-sm text-slate-600">Theo dõi các mốc sinh hoạt cộng đồng, ngày hội và phong trào thi đua.</p>
+    </div>
+    <div class="ultra-glass rounded-2xl p-5">
+      <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 grid place-items-center text-lg mb-3"><i class="fa-solid fa-comments"></i></div>
+      <h3 class="font-bold text-slate-900 mb-1">Góp ý xây dựng</h3>
+      <p class="text-sm text-slate-600">Khuyến khích người dân phản ánh, góp ý trực tiếp qua kênh liên hệ chính thức.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Nút trở về đầu trang -->
+<button id="back-to-top" type="button" aria-label="Trở về đầu trang"
+  class="hidden fixed bottom-5 right-5 z-40 w-12 h-12 rounded-full bg-primary text-white shadow-xl hover:bg-red-700">
+  <i class="fa-solid fa-arrow-up"></i>
+</button>
+
+<script>
+(function () {
+  'use strict';
+  const $ = (selector, root=document) => root.querySelector(selector);
+  const $$ = (selector, root=document) => Array.from(root.querySelectorAll(selector));
+
+  // Đồng hồ ngày giờ địa phương.
+  const clock = $('#live-clock');
+  function updateClock() {
+    if (clock) clock.textContent = new Intl.DateTimeFormat('vi-VN', {
+      weekday:'long', day:'2-digit', month:'2-digit', year:'numeric',
+      hour:'2-digit', minute:'2-digit', second:'2-digit'
+    }).format(new Date());
+  }
+  updateClock(); setInterval(updateClock, 1000);
+
+  // Chế độ tối, lưu lựa chọn trên thiết bị.
+  const themeButton = $('#theme-toggle');
+  const savedTheme = localStorage.getItem('mttq_tanan_theme');
+  if (savedTheme === 'dark') document.body.classList.add('dark-mode');
+  function updateThemeButton() {
+    if (!themeButton) return;
+    themeButton.innerHTML = document.body.classList.contains('dark-mode')
+      ? '<i class="fa-solid fa-sun mr-1"></i> Giao diện sáng'
+      : '<i class="fa-solid fa-moon mr-1"></i> Giao diện tối';
+  }
+  updateThemeButton();
+  themeButton?.addEventListener('click', () => {
+    document.body.classList.toggle('dark-mode');
+    localStorage.setItem('mttq_tanan_theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+    updateThemeButton();
+  });
+
+  // Điều chỉnh cỡ chữ.
+  let fontScale = Number(localStorage.getItem('mttq_tanan_font_scale') || 100);
+  function applyFontScale() {
+    fontScale = Math.max(90, Math.min(120, fontScale));
+    document.documentElement.style.fontSize = fontScale + '%';
+    localStorage.setItem('mttq_tanan_font_scale', String(fontScale));
+  }
+  applyFontScale();
+  $('#font-up')?.addEventListener('click', () => { fontScale += 5; applyFontScale(); });
+  $('#font-down')?.addEventListener('click', () => { fontScale -= 5; applyFontScale(); });
+  $('#print-page')?.addEventListener('click', () => window.print());
+
+  // Nâng cấp hiển thị bài viết cũ: tìm kiếm, lọc danh mục, sắp xếp.
+  let activeCategory = 'all';
+  const searchInput = $('#article-search');
+  const sortSelect = $('#article-sort');
+  const filters = $('#category-filters');
+  const articleContainer = $('#articles-container');
+  const countLabel = $('#article-count');
+
+  function readArticlesSafely() {
+    try {
+      const raw = localStorage.getItem('mttq_tanan_articles');
+      const data = raw ? JSON.parse(raw) : null;
+      return Array.isArray(data) ? data : (Array.isArray(window.DEFAULT_ARTICLES) ? window.DEFAULT_ARTICLES : []);
+    } catch (error) {
+      console.warn('Không thể đọc dữ liệu bài viết:', error);
+      return [];
+    }
+  }
+  function normalizeText(value) {
+    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  }
+  function buildFilters(articles) {
+    if (!filters) return;
+    const categories = [...new Set(articles.map(a => String(a.category || 'Khác')))].sort();
+    filters.innerHTML = '';
+    [['all','Tất cả'], ...categories.map(c => [c,c])].forEach(([value,label]) => {
+      const button = document.createElement('button');
+      button.type = 'button'; button.dataset.category = value;
+      button.className = 'category-filter rounded-full px-3 py-1.5 text-xs font-semibold border ' +
+        (activeCategory === value ? 'bg-primary text-white border-primary' : 'bg-white text-slate-600 border-slate-200');
+      button.textContent = label;
+      button.addEventListener('click', () => { activeCategory = value; renderEnhancedArticles(); });
+      filters.appendChild(button);
+    });
+  }
+  function renderEnhancedArticles() {
+    if (!articleContainer) return;
+    const all = readArticlesSafely();
+    buildFilters(all);
+    const query = normalizeText(searchInput?.value || '');
+    let visible = all.filter(article => {
+      const text = normalizeText([article.title,article.content,article.category,article.author].join(' '));
+      return text.includes(query) && (activeCategory === 'all' || String(article.category || 'Khác') === activeCategory);
+    });
+    const sort = sortSelect?.value || 'newest';
+    if (sort === 'az') visible.sort((a,b) => String(a.title).localeCompare(String(b.title),'vi'));
+    else if (sort === 'oldest') visible.reverse();
+    if (countLabel) countLabel.textContent = visible.length + ' / ' + all.length + ' bài viết';
+
+    // Không thay đổi dữ liệu gốc; tạo lại nội dung bằng DOM và textContent để an toàn.
+    articleContainer.innerHTML = '';
+    if (!visible.length) {
+      const empty = document.createElement('div');
+      empty.className = 'rounded-2xl bg-white border border-slate-200 p-8 text-center text-slate-500';
+      empty.innerHTML = '<i class="fa-regular fa-folder-open text-3xl mb-3"></i><p class="font-semibold">Không tìm thấy bài viết phù hợp.</p><p class="text-sm mt-1">Thử từ khóa hoặc danh mục khác.</p>';
+      articleContainer.appendChild(empty); return;
+    }
+    visible.forEach(article => {
+      const card = document.createElement('article');
+      card.className = 'article-card bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6';
+      const inner = document.createElement('div'); inner.className = 'p-6 sm:p-8';
+      const meta = document.createElement('div'); meta.className = 'flex flex-wrap items-center gap-3 text-xs text-slate-500 mb-3';
+      const category = document.createElement('span'); category.className = 'bg-red-50 text-primary font-semibold px-2.5 py-1 rounded-md'; category.textContent = article.category || 'Tin tức';
+      const date = document.createElement('span'); date.innerHTML = '<i class="fa-regular fa-calendar-days mr-1"></i> '; date.append(document.createTextNode(article.date || ''));
+      const author = document.createElement('span'); author.innerHTML = '<i class="fa-regular fa-user mr-1"></i> '; author.append(document.createTextNode(article.author || 'Ban Công Tác Mặt Trận'));
+      meta.append(category,date,author);
+      const title = document.createElement('h3'); title.className = 'text-xl sm:text-2xl font-bold text-slate-900 mb-4 leading-snug'; title.textContent = article.title || 'Bài viết';
+      const content = document.createElement('p'); content.className = 'text-slate-600 text-sm sm:text-base leading-relaxed mb-6 whitespace-pre-line'; content.textContent = article.content || '';
+      const footer = document.createElement('div'); footer.className = 'border-t border-slate-100 pt-4 flex flex-wrap items-center justify-between gap-3';
+      const location = document.createElement('span'); location.className = 'text-xs text-slate-500'; location.textContent = 'Địa bàn: Ấp Tân An, Xã Tân Thành Bình, Tỉnh Vĩnh Long';
+      const share = document.createElement('button'); share.type = 'button'; share.className = 'text-xs font-semibold text-primary hover:underline'; share.innerHTML = '<i class="fa-solid fa-share-nodes mr-1"></i> Chia sẻ bài viết';
+      share.addEventListener('click', async () => {
+        const shareData = {title: article.title || 'Tin tức MTTQ Ấp Tân An', text: article.content || '', url: location.href};
+        try {
+          if (navigator.share) await navigator.share(shareData);
+          else if (navigator.clipboard) { await navigator.clipboard.writeText(shareData.title + '\\n' + shareData.text); alert('Đã sao chép nội dung bài viết.'); }
+          else alert('Thiết bị chưa hỗ trợ chia sẻ tự động.');
+        } catch (e) { /* Người dùng có thể đóng hộp thoại chia sẻ. */ }
+      });
+      footer.append(location,share); inner.append(meta,title,content,footer); card.appendChild(inner); articleContainer.appendChild(card);
+    });
+  }
+  searchInput?.addEventListener('input', renderEnhancedArticles);
+  sortSelect?.addEventListener('change', renderEnhancedArticles);
+
+  // Đồng bộ bộ lọc sau khi chức năng đăng bài cũ lưu dữ liệu.
+  const originalRender = window.renderArticles;
+  if (typeof originalRender === 'function') {
+    window.renderArticles = function () { originalRender(); renderEnhancedArticles(); };
+  }
+  window.addEventListener('DOMContentLoaded', renderEnhancedArticles);
+  // Chạy ngay cả khi script cũ đã render trước đó.
+  renderEnhancedArticles();
+
+  // Nút lên đầu trang.
+  const topButton = $('#back-to-top');
+  window.addEventListener('scroll', () => {
+    if (topButton) topButton.classList.toggle('hidden', window.scrollY < 450);
+  }, {passive:true});
+  topButton?.addEventListener('click', () => window.scrollTo({top:0,behavior:'smooth'}));
+})();
+</script>
+
+
+<!-- =========================================================
+     ULTRA 2026 MEGA UPGRADE – V2
+     Bổ sung tiện ích cộng đồng và quản lý dữ liệu tại trình duyệt.
+========================================================== -->
+<style>
+  .mega-panel { background:rgba(255,255,255,.86); border:1px solid rgba(226,232,240,.9);
+    border-radius:1.25rem; box-shadow:0 14px 38px rgba(15,23,42,.06); }
+  .mega-stat { background:linear-gradient(135deg,#fff 0%,#fff7ed 100%); }
+  .mega-chip { border:1px solid #e2e8f0; border-radius:999px; padding:.45rem .8rem;
+    font-size:.75rem; font-weight:700; transition:all .18s ease; }
+  .mega-chip[aria-pressed="true"] { background:#b91c1c; color:white; border-color:#b91c1c; }
+  .reading-progress { position:fixed; top:0; left:0; height:3px; width:0; z-index:100;
+    background:linear-gradient(90deg,#b91c1c,#facc15); transition:width .1s linear; }
+  .saved-article { color:#b91c1c!important; }
+  .mega-toast { position:fixed; bottom:5.5rem; left:50%; transform:translateX(-50%);
+    z-index:120; background:#111827; color:white; padding:.75rem 1rem; border-radius:999px;
+    box-shadow:0 10px 30px rgba(0,0,0,.2); font-size:.85rem; }
+  @media print {
+    header,.ultra-toolbar,#article-search,#article-sort,#category-filters,
+    #back-to-top,.mega-tools,.mega-hide-print,button { display:none!important; }
+    body { background:white!important; color:black!important; }
+    article { break-inside:avoid; box-shadow:none!important; border:1px solid #ddd!important; }
+  }
+  .dark-mode .mega-panel,.dark-mode .mega-stat { background:#111827!important; border-color:#334155!important; }
+</style>
+<div class="reading-progress" id="reading-progress"></div>
+
+<section class="max-w-5xl mx-auto px-4 pb-8" aria-label="Bảng điều khiển tiện ích">
+  <div class="mega-panel p-5 sm:p-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+      <div>
+        <p class="text-xs font-bold tracking-widest uppercase text-primary">Bản nâng cấp mở rộng</p>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Trung tâm tiện ích cộng đồng</h2>
+        <p class="text-sm text-slate-500 mt-1">Công cụ tra cứu, lưu tin và sao lưu dữ liệu ngay trên thiết bị.</p>
+      </div>
+      <span class="rounded-full bg-amber-100 text-amber-800 text-xs font-bold px-3 py-2 self-start">MEGA V2 · 2026</span>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="mega-stat rounded-xl p-4">
+        <p class="text-xs text-slate-500">Tổng bài viết</p><p id="mega-total" class="text-2xl font-extrabold text-primary">—</p>
+      </div>
+      <div class="mega-stat rounded-xl p-4">
+        <p class="text-xs text-slate-500">Tin đã lưu</p><p id="mega-saved" class="text-2xl font-extrabold text-primary">0</p>
+      </div>
+      <div class="mega-stat rounded-xl p-4">
+        <p class="text-xs text-slate-500">Danh mục</p><p id="mega-categories" class="text-2xl font-extrabold text-primary">—</p>
+      </div>
+      <div class="mega-stat rounded-xl p-4">
+        <p class="text-xs text-slate-500">Ngày hôm nay</p><p id="mega-date" class="text-sm font-extrabold text-primary mt-2">—</p>
+      </div>
+    </div>
+    <div class="mega-tools mt-5 flex flex-wrap gap-2">
+      <button id="show-saved" type="button" class="mega-chip" aria-pressed="false"><i class="fa-solid fa-bookmark mr-1"></i> Tin đã lưu</button>
+      <button id="show-all" type="button" class="mega-chip" aria-pressed="true"><i class="fa-solid fa-layer-group mr-1"></i> Tất cả tin</button>
+      <button id="export-articles" type="button" class="mega-chip"><i class="fa-solid fa-download mr-1"></i> Sao lưu dữ liệu</button>
+      <button id="import-articles" type="button" class="mega-chip"><i class="fa-solid fa-upload mr-1"></i> Khôi phục dữ liệu</button>
+      <input id="import-file" type="file" accept="application/json,.json" class="hidden">
+    </div>
+    <p class="text-xs text-slate-500 mt-3">Lưu ý: sao lưu và khôi phục chỉ thao tác dữ liệu bài viết LocalStorage trên trình duyệt hiện tại. Hãy giữ bản sao lưu ở nơi an toàn.</p>
+  </div>
+</section>
+
+<section class="max-w-5xl mx-auto px-4 pb-10">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="mega-panel p-5">
+      <div class="flex items-center gap-3 mb-2">
+        <div class="w-10 h-10 rounded-xl bg-red-50 text-primary grid place-items-center"><i class="fa-solid fa-shield-heart"></i></div>
+        <h3 class="font-bold text-slate-900">Thông tin minh bạch</h3>
+      </div>
+      <p class="text-sm text-slate-600 leading-relaxed">Các nội dung đăng tải cần được kiểm tra, xác nhận trước khi công bố. Không đăng thông tin cá nhân, giấy tờ tùy thân hoặc dữ liệu riêng tư của người dân khi chưa được phép.</p>
+    </div>
+    <div class="mega-panel p-5">
+      <div class="flex items-center gap-3 mb-2">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 grid place-items-center"><i class="fa-solid fa-circle-info"></i></div>
+        <h3 class="font-bold text-slate-900">Hướng dẫn sử dụng</h3>
+      </div>
+      <p class="text-sm text-slate-600 leading-relaxed">Dùng ô tìm kiếm để tra cứu; chọn danh mục để lọc; nhấn biểu tượng lưu trên từng bài viết để xem lại. Có thể xuất dữ liệu định kỳ để tránh mất bài viết khi đổi thiết bị.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  'use strict';
+  const $ = (s, r=document) => r.querySelector(s);
+  const KEY = 'mttq_tanan_articles';
+  const SAVED_KEY = 'mttq_tanan_saved_ids';
+  let savedOnly = false;
+  let observer;
+
+  function articles(){
+    try {
+      const parsed = JSON.parse(localStorage.getItem(KEY) || 'null');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch(e){ return []; }
+  }
+  function savedIds(){
+    try {
+      const parsed = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed.map(String) : [];
+    } catch(e){ return []; }
+  }
+  function saveIds(ids){ localStorage.setItem(SAVED_KEY, JSON.stringify([...new Set(ids)])); }
+  function toast(message){
+    const old = $('.mega-toast'); if(old) old.remove();
+    const el = document.createElement('div'); el.className='mega-toast'; el.textContent=message;
+    document.body.appendChild(el); setTimeout(()=>el.remove(),2600);
+  }
+  function updateStats(){
+    const list=articles(), ids=savedIds();
+    $('#mega-total').textContent=list.length;
+    $('#mega-saved').textContent=ids.length;
+    $('#mega-categories').textContent=new Set(list.map(a=>a.category||'Khác')).size;
+    $('#mega-date').textContent=new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date());
+  }
+  function decorateCards(){
+    const ids=savedIds();
+    $$('#articles-container article').forEach((card,index)=>{
+      if(card.dataset.megaDecorated==='1') return;
+      card.dataset.megaDecorated='1';
+      const list=articles();
+      const title=card.querySelector('h3')?.textContent?.trim() || '';
+      const article=list.find(a=>String(a.title||'').trim()===title) || list[index];
+      if(!article) return;
+      const id=String(article.id ?? title);
+      const footer=card.querySelector('.border-t');
+      if(!footer) return;
+      const button=document.createElement('button');
+      button.type='button'; button.className='text-xs font-semibold hover:underline '+(ids.includes(id)?'saved-article':'text-slate-500');
+      button.innerHTML=ids.includes(id)?'<i class="fa-solid fa-bookmark mr-1"></i> Đã lưu':'<i class="fa-regular fa-bookmark mr-1"></i> Lưu bài viết';
+      button.setAttribute('aria-pressed',ids.includes(id)?'true':'false');
+      button.addEventListener('click',()=>{
+        const current=savedIds();
+        const next=current.includes(id)?current.filter(x=>x!==id):[...current,id];
+        saveIds(next); updateStats(); button.classList.toggle('saved-article',next.includes(id));
+        button.setAttribute('aria-pressed',next.includes(id)?'true':'false');
+        button.innerHTML=next.includes(id)?'<i class="fa-solid fa-bookmark mr-1"></i> Đã lưu':'<i class="fa-regular fa-bookmark mr-1"></i> Lưu bài viết';
+        toast(next.includes(id)?'Đã lưu bài viết':'Đã bỏ lưu bài viết');
+        if(savedOnly) applySavedFilter();
+      });
+      footer.appendChild(button);
+    });
+  }
+  function applySavedFilter(){
+    const ids=savedIds();
+    $$('#articles-container article').forEach(card=>{
+      const title=card.querySelector('h3')?.textContent?.trim()||'';
+      const a=articles().find(x=>String(x.title||'').trim()===title);
+      const id=String(a?.id ?? title);
+      card.style.display=ids.includes(id)?'':'none';
+    });
+    const empty=$('#mega-saved-empty');
+    const visible=$$('#articles-container article').some(c=>c.style.display!=='none');
+    if(!visible){
+      if(!empty){
+        const e=document.createElement('div'); e.id='mega-saved-empty';
+        e.className='rounded-2xl bg-white border border-slate-200 p-6 text-center text-slate-500';
+        e.textContent='Bạn chưa lưu bài viết nào.'; $('#articles-container').appendChild(e);
+      }
+    } else if(empty) empty.remove();
+  }
+  function refresh(){
+    updateStats();
+    $$('#articles-container article').forEach(c=>{c.style.display=''; c.dataset.megaDecorated='';});
+    decorateCards();
+    if(savedOnly) applySavedFilter();
+  }
+
+  $('#show-saved')?.addEventListener('click',()=>{
+    savedOnly=true; $('#show-saved').setAttribute('aria-pressed','true'); $('#show-all').setAttribute('aria-pressed','false'); applySavedFilter();
+  });
+  $('#show-all')?.addEventListener('click',()=>{
+    savedOnly=false; $('#show-all').setAttribute('aria-pressed','true'); $('#show-saved').setAttribute('aria-pressed','false');
+    $$('#articles-container article').forEach(c=>c.style.display='');
+    $('#mega-saved-empty')?.remove();
+  });
+
+  $('#export-articles')?.addEventListener('click',()=>{
+    const payload={app:'MTTQ Ấp Tân An',version:'ULTRA MEGA 2026',exportedAt:new Date().toISOString(),articles:articles(),savedIds:savedIds()};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob); const a=document.createElement('a');
+    a.href=url; a.download='sao-luu-mttq-tan-an-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); toast('Đã tạo bản sao lưu dữ liệu');
+  });
+  $('#import-articles')?.addEventListener('click',()=>$('#import-file')?.click());
+  $('#import-file')?.addEventListener('change',async event=>{
+    const file=event.target.files?.[0]; if(!file) return;
+    try{
+      const data=JSON.parse(await file.text());
+      const list=Array.isArray(data)?data:data.articles;
+      if(!Array.isArray(list) || !list.every(a=>a && typeof a==='object' && 'title' in a && 'content' in a)){
+        throw new Error('Tệp không đúng định dạng bài viết.');
+      }
+      if(!confirm('Khôi phục sẽ thay thế danh sách bài viết hiện tại trên trình duyệt này. Bạn đã sao lưu dữ liệu hiện tại chưa?')) return;
+      localStorage.setItem(KEY,JSON.stringify(list));
+      if(Array.isArray(data.savedIds)) saveIds(data.savedIds.map(String));
+      location.reload();
+    }catch(err){ alert('Không thể khôi phục: '+err.message); }
+    finally{event.target.value='';}
+  });
+
+  // Thanh tiến độ đọc trang.
+  function progress(){
+    const max=document.documentElement.scrollHeight-window.innerHeight;
+    const pct=max>0?(window.scrollY/max)*100:0;
+    $('#reading-progress').style.width=Math.min(100,Math.max(0,pct))+'%';
+  }
+  window.addEventListener('scroll',progress,{passive:true}); progress();
+
+  const target=$('#articles-container');
+  if(target && 'MutationObserver' in window){
+    observer=new MutationObserver(()=>{refresh();});
+    observer.observe(target,{childList:true,subtree:true});
+  }
+  document.addEventListener('DOMContentLoaded',refresh);
+  refresh();
+})();
+</script>
+
+
+<!-- =========================================================
+     ULTRA MEGA V3 – ADMIN WORKSPACE (LOCAL DEMO + API READY)
+     Front-end quản trị mở rộng. Backend thật cần cấu hình riêng.
+========================================================== -->
+<style>
+  .v3-overlay{position:fixed;inset:0;background:rgba(2,6,23,.62);z-index:150;display:none;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(8px)}
+  .v3-overlay.open{display:flex}
+  .v3-modal{width:min(100%,1050px);max-height:92vh;overflow:auto;background:#f8fafc;border-radius:1.35rem;box-shadow:0 28px 90px rgba(0,0,0,.3)}
+  .v3-tab{padding:.65rem .9rem;border-radius:.75rem;font-size:.82rem;font-weight:700;color:#64748b}
+  .v3-tab.active{background:#b91c1c;color:#fff}
+  .v3-field{width:100%;border:1px solid #cbd5e1;border-radius:.75rem;padding:.7rem .85rem;background:white;font-size:.9rem}
+  .v3-field:focus{outline:2px solid #fecaca;border-color:#b91c1c}
+  .v3-card{background:white;border:1px solid #e2e8f0;border-radius:1rem;padding:1rem}
+  .v3-pill{font-size:.7rem;font-weight:800;border-radius:999px;padding:.25rem .6rem;background:#fef3c7;color:#92400e}
+  .dark-mode .v3-modal,.dark-mode .v3-card{background:#111827;color:#e5e7eb;border-color:#334155}
+  .dark-mode .v3-field{background:#0f172a;color:#e5e7eb;border-color:#475569}
+</style>
+
+<section class="max-w-5xl mx-auto px-4 pb-10">
+  <div class="rounded-2xl bg-gradient-to-r from-red-950 via-red-800 to-red-700 text-white p-5 sm:p-7 shadow-xl">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <span class="text-xs font-bold tracking-widest text-amber-300 uppercase">ULTRA MEGA V3</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Không gian quản trị & điều hành</h2>
+        <p class="text-sm text-red-100 mt-2 max-w-2xl">Quản lý nội dung, lịch hoạt động, báo cáo và dữ liệu trên thiết bị. Sẵn cấu trúc để kết nối máy chủ trực tuyến.</p>
+      </div>
+      <button id="v3-open-admin" type="button" class="ultra-btn bg-amber-300 text-slate-900 font-extrabold rounded-xl px-5 py-3 whitespace-nowrap">
+        <i class="fa-solid fa-gauge-high mr-2"></i>Mở quản trị
+      </button>
+    </div>
+  </div>
+</section>
+
+<div id="v3-admin" class="v3-overlay" role="dialog" aria-modal="true" aria-labelledby="v3-title">
+  <div class="v3-modal">
+    <div class="sticky top-0 z-10 bg-white/95 border-b border-slate-200 p-4 sm:p-5 flex items-center justify-between gap-3">
+      <div>
+        <p class="text-xs font-bold tracking-widest text-primary">BAN CÔNG TÁC MẶT TRẬN ẤP TÂN AN</p>
+        <h2 id="v3-title" class="text-xl font-extrabold text-slate-900">Bảng điều khiển V3</h2>
+      </div>
+      <button id="v3-close-admin" type="button" class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-4 sm:p-6">
+      <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-amber-900 text-xs leading-relaxed mb-4">
+        <strong>Chế độ hiện tại: quản trị cục bộ.</strong> Dữ liệu lưu trên trình duyệt này. Đây chưa phải đăng nhập an toàn hoặc đồng bộ nhiều người dùng. Không nhập dữ liệu cá nhân nhạy cảm. Muốn vận hành trực tuyến cần triển khai máy chủ, xác thực và cơ sở dữ liệu.
+      </div>
+      <div class="flex flex-wrap gap-2 mb-5" role="tablist" aria-label="Các khu vực quản trị">
+        <button class="v3-tab active" data-tab="overview" type="button">Tổng quan</button>
+        <button class="v3-tab" data-tab="articles" type="button">Bài viết</button>
+        <button class="v3-tab" data-tab="events" type="button">Lịch hoạt động</button>
+        <button class="v3-tab" data-tab="reports" type="button">Báo cáo</button>
+        <button class="v3-tab" data-tab="settings" type="button">Kết nối</button>
+      </div>
+
+      <section class="v3-page" data-page="overview">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+          <div class="v3-card"><p class="text-xs text-slate-500">Bài viết</p><p id="v3-stat-articles" class="text-2xl font-black text-primary">0</p></div>
+          <div class="v3-card"><p class="text-xs text-slate-500">Lịch hoạt động</p><p id="v3-stat-events" class="text-2xl font-black text-primary">0</p></div>
+          <div class="v3-card"><p class="text-xs text-slate-500">Danh mục</p><p id="v3-stat-cats" class="text-2xl font-black text-primary">0</p></div>
+          <div class="v3-card"><p class="text-xs text-slate-500">Tin đã lưu</p><p id="v3-stat-saved" class="text-2xl font-black text-primary">0</p></div>
+        </div>
+        <div class="v3-card">
+          <h3 class="font-bold mb-2">Việc nên thực hiện để đưa website lên trực tuyến</h3>
+          <ol class="list-decimal pl-5 text-sm text-slate-600 space-y-1">
+            <li>Tạo dự án Firebase hoặc máy chủ API riêng.</li>
+            <li>Bật đăng nhập quản trị và phân quyền theo vai trò.</li>
+            <li>Tạo cơ sở dữ liệu, quy tắc truy cập và lưu trữ hình ảnh.</li>
+            <li>Đưa khóa bí mật về biến môi trường phía máy chủ.</li>
+            <li>Kiểm thử sao lưu, khôi phục và nhật ký thao tác.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="v3-page hidden" data-page="articles">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+          <h3 class="font-bold text-lg">Quản lý bài viết</h3>
+          <button id="v3-new-article" class="rounded-lg bg-primary text-white px-4 py-2 text-sm font-bold" type="button"><i class="fa-solid fa-plus mr-1"></i>Thêm bài viết</button>
+        </div>
+        <div id="v3-article-editor" class="v3-card hidden mb-4">
+          <h4 id="v3-editor-title" class="font-bold mb-3">Tạo bài viết</h4>
+          <form id="v3-article-form" class="grid gap-3">
+            <input id="v3-edit-id" type="hidden">
+            <label class="text-xs font-bold text-slate-600">Tiêu đề<input id="v3-title-input" class="v3-field mt-1" maxlength="180" required></label>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <label class="text-xs font-bold text-slate-600">Danh mục<input id="v3-category-input" class="v3-field mt-1" value="Hoạt Động Ấp" required></label>
+              <label class="text-xs font-bold text-slate-600">Tác giả<input id="v3-author-input" class="v3-field mt-1" value="Ban Công Tác Mặt Trận" required></label>
+            </div>
+            <label class="text-xs font-bold text-slate-600">Nội dung<textarea id="v3-content-input" class="v3-field mt-1" rows="5" required></textarea></label>
+            <div class="flex flex-wrap gap-2 justify-end">
+              <button id="v3-cancel-edit" type="button" class="rounded-lg border px-4 py-2 text-sm">Hủy</button>
+              <button type="submit" class="rounded-lg bg-primary text-white px-4 py-2 text-sm font-bold">Lưu bài viết</button>
+            </div>
+          </form>
+        </div>
+        <div id="v3-article-list" class="space-y-2"></div>
+      </section>
+
+      <section class="v3-page hidden" data-page="events">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+          <h3 class="font-bold text-lg">Lịch hoạt động cộng đồng</h3>
+          <button id="v3-add-event" class="rounded-lg bg-primary text-white px-4 py-2 text-sm font-bold" type="button"><i class="fa-solid fa-plus mr-1"></i>Thêm lịch</button>
+        </div>
+        <form id="v3-event-form" class="v3-card grid sm:grid-cols-2 gap-3 mb-4 hidden">
+          <label class="text-xs font-bold text-slate-600 sm:col-span-2">Tên hoạt động<input id="v3-event-name" class="v3-field mt-1" maxlength="160" required></label>
+          <label class="text-xs font-bold text-slate-600">Ngày<input id="v3-event-date" type="date" class="v3-field mt-1" required></label>
+          <label class="text-xs font-bold text-slate-600">Giờ<input id="v3-event-time" type="time" class="v3-field mt-1"></label>
+          <label class="text-xs font-bold text-slate-600 sm:col-span-2">Địa điểm / ghi chú<input id="v3-event-place" class="v3-field mt-1" maxlength="220"></label>
+          <div class="sm:col-span-2 flex justify-end gap-2"><button id="v3-event-cancel" type="button" class="rounded-lg border px-4 py-2 text-sm">Hủy</button><button class="rounded-lg bg-primary text-white px-4 py-2 text-sm font-bold">Lưu lịch</button></div>
+        </form>
+        <div id="v3-event-list" class="space-y-2"></div>
+      </section>
+
+      <section class="v3-page hidden" data-page="reports">
+        <h3 class="font-bold text-lg mb-3">Báo cáo và dữ liệu</h3>
+        <div class="v3-card mb-3">
+          <p class="text-sm text-slate-600 mb-3">Xuất danh sách bài viết thành CSV để mở bằng Excel. Dữ liệu xuất lấy từ trình duyệt hiện tại.</p>
+          <button id="v3-export-csv" type="button" class="rounded-lg bg-emerald-700 text-white px-4 py-2 text-sm font-bold"><i class="fa-solid fa-file-csv mr-2"></i>Xuất báo cáo CSV</button>
+        </div>
+        <div class="v3-card">
+          <h4 class="font-bold mb-2">Số liệu nội dung theo danh mục</h4>
+          <div id="v3-category-report" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <section class="v3-page hidden" data-page="settings">
+        <h3 class="font-bold text-lg mb-3">Chuẩn bị kết nối trực tuyến</h3>
+        <div class="v3-card space-y-3">
+          <div><span class="v3-pill">Cần cấu hình máy chủ</span></div>
+          <label class="text-xs font-bold text-slate-600">Địa chỉ API (tùy chọn)<input id="v3-api-url" class="v3-field mt-1" placeholder="https://api.ten-mien-cua-ban.vn"></label>
+          <button id="v3-save-api" type="button" class="rounded-lg bg-primary text-white px-4 py-2 text-sm font-bold">Lưu địa chỉ API trên thiết bị</button>
+          <p id="v3-api-status" class="text-xs text-slate-500">Chưa cấu hình API. Lưu địa chỉ ở đây chưa tự tạo máy chủ hay bật đồng bộ.</p>
+          <div class="border-t pt-3 text-sm text-slate-600 space-y-1">
+            <p><strong>Kiến trúc đề xuất:</strong> giao diện HTML → API HTTPS → xác thực quản trị → cơ sở dữ liệu → lưu trữ ảnh.</p>
+            <p><strong>Bảo mật bắt buộc:</strong> phân quyền phía máy chủ, kiểm tra dữ liệu, chống CSRF/XSS, giới hạn đăng nhập, nhật ký quản trị và sao lưu định kỳ.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+  const ARTICLE_KEY='mttq_tanan_articles', EVENT_KEY='mttq_tanan_events', SAVED_KEY='mttq_tanan_saved_ids';
+  const modal=$('#v3-admin');
+  const read=(key,fallback=[])=>{try{const v=JSON.parse(localStorage.getItem(key)||'null');return Array.isArray(v)?v:fallback}catch(e){return fallback}};
+  const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+  const safeText=(value)=>String(value??'');
+  const escCSV=value=>'"'+safeText(value).replace(/"/g,'""')+'"';
+  function toastV3(message){if(typeof window.toast==='function'){window.toast(message);return}const t=document.createElement('div');t.className='mega-toast';t.textContent=message;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+  function articles(){return read(ARTICLE_KEY,[])}
+  function events(){return read(EVENT_KEY,[])}
+  function stats(){
+    const a=articles(),e=events(),cats=new Set(a.map(x=>x.category||'Khác'));
+    $('#v3-stat-articles').textContent=a.length;$('#v3-stat-events').textContent=e.length;
+    $('#v3-stat-cats').textContent=cats.size;$('#v3-stat-saved').textContent=read(SAVED_KEY,[]).length;
+    const groups={};a.forEach(x=>{const c=x.category||'Khác';groups[c]=(groups[c]||0)+1});
+    $('#v3-category-report').innerHTML='';
+    Object.entries(groups).sort((a,b)=>b[1]-a[1]).forEach(([name,count])=>{
+      const row=document.createElement('div');row.className='flex justify-between text-sm border-b pb-2';
+      const n=document.createElement('span');n.textContent=name;const c=document.createElement('strong');c.textContent=count+' bài';
+      row.append(n,c);$('#v3-category-report').append(row);
+    });
+  }
+  function renderArticleAdmin(){
+    const host=$('#v3-article-list');host.innerHTML='';
+    articles().forEach(item=>{
+      const row=document.createElement('div');row.className='v3-card flex flex-col sm:flex-row sm:items-center gap-3 justify-between';
+      const info=document.createElement('div');info.className='min-w-0';
+      const title=document.createElement('p');title.className='font-bold text-sm';title.textContent=item.title||'Chưa có tiêu đề';
+      const meta=document.createElement('p');meta.className='text-xs text-slate-500 mt-1';meta.textContent=(item.category||'Khác')+' · '+(item.date||'');
+      info.append(title,meta);
+      const actions=document.createElement('div');actions.className='flex gap-2 shrink-0';
+      const edit=document.createElement('button');edit.type='button';edit.className='rounded-lg border px-3 py-2 text-xs font-bold';edit.textContent='Sửa';
+      edit.addEventListener('click',()=>editArticle(item));
+      const del=document.createElement('button');del.type='button';del.className='rounded-lg border border-red-200 text-red-700 px-3 py-2 text-xs font-bold';del.textContent='Xóa';
+      del.addEventListener('click',()=>{if(!confirm('Bạn chắc chắn muốn xóa bài viết này khỏi trình duyệt?'))return;write(ARTICLE_KEY,articles().filter(a=>String(a.id)!==String(item.id)));renderArticleAdmin();stats();if(typeof window.renderArticles==='function')window.renderArticles();toastV3('Đã xóa bài viết');});
+      actions.append(edit,del);row.append(info,actions);host.append(row);
+    });
+    if(!articles().length){const p=document.createElement('p');p.className='text-sm text-slate-500';p.textContent='Chưa có bài viết.';host.append(p)}
+  }
+  function editArticle(item){
+    $('#v3-article-editor').classList.remove('hidden');$('#v3-editor-title').textContent='Chỉnh sửa bài viết';
+    $('#v3-edit-id').value=item.id;$('#v3-title-input').value=item.title||'';$('#v3-category-input').value=item.category||'Hoạt Động Ấp';
+    $('#v3-author-input').value=item.author||'Ban Công Tác Mặt Trận';$('#v3-content-input').value=item.content||'';
+    $('#v3-article-editor').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function resetEditor(){$('#v3-article-form').reset();$('#v3-edit-id').value='';$('#v3-article-editor').classList.add('hidden');}
+  $('#v3-new-article').addEventListener('click',()=>{$('#v3-editor-title').textContent='Tạo bài viết mới';$('#v3-article-editor').classList.remove('hidden');$('#v3-article-editor').scrollIntoView({behavior:'smooth'});});
+  $('#v3-cancel-edit').addEventListener('click',resetEditor);
+  $('#v3-article-form').addEventListener('submit',event=>{
+    event.preventDefault();const list=articles(),id=$('#v3-edit-id').value;
+    const item={id:id||Date.now(),title:$('#v3-title-input').value.trim(),category:$('#v3-category-input').value.trim(),author:$('#v3-author-input').value.trim(),content:$('#v3-content-input').value.trim(),date:new Date().toLocaleDateString('vi-VN')};
+    if(!item.title||!item.content)return;
+    const index=list.findIndex(a=>String(a.id)===String(id));
+    if(index>=0)list[index]={...list[index],...item};else list.unshift(item);
+    write(ARTICLE_KEY,list);resetEditor();renderArticleAdmin();stats();
+    if(typeof window.renderArticles==='function')window.renderArticles();toastV3('Đã lưu bài viết trên thiết bị');
+  });
+  function renderEvents(){
+    const host=$('#v3-event-list');host.innerHTML='';
+    events().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(item=>{
+      const row=document.createElement('div');row.className='v3-card flex justify-between gap-3 items-start';
+      const info=document.createElement('div');const title=document.createElement('p');title.className='font-bold text-sm';title.textContent=item.name;
+      const detail=document.createElement('p');detail.className='text-xs text-slate-500 mt-1';detail.textContent=[item.date,item.time,item.place].filter(Boolean).join(' · ');
+      info.append(title,detail);const del=document.createElement('button');del.type='button';del.className='text-red-700 text-xs font-bold';del.textContent='Xóa';
+      del.addEventListener('click',()=>{if(confirm('Xóa lịch hoạt động này?')){write(EVENT_KEY,events().filter(e=>String(e.id)!==String(item.id)));renderEvents();stats()}});row.append(info,del);host.append(row);
+    });
+    if(!events().length){const p=document.createElement('p');p.className='text-sm text-slate-500';p.textContent='Chưa có lịch hoạt động. Hãy thêm lịch mới.';host.append(p)}
+  }
+  $('#v3-add-event').addEventListener('click',()=>$('#v3-event-form').classList.remove('hidden'));
+  $('#v3-event-cancel').addEventListener('click',()=>$('#v3-event-form').classList.add('hidden'));
+  $('#v3-event-form').addEventListener('submit',event=>{
+    event.preventDefault();const list=events();list.push({id:Date.now(),name:$('#v3-event-name').value.trim(),date:$('#v3-event-date').value,time:$('#v3-event-time').value,place:$('#v3-event-place').value.trim()});
+    write(EVENT_KEY,list);event.target.reset();event.target.classList.add('hidden');renderEvents();stats();toastV3('Đã thêm lịch hoạt động');
+  });
+  $('#v3-export-csv').addEventListener('click',()=>{
+    const rows=[['Tiêu đề','Danh mục','Ngày','Tác giả','Nội dung'],...articles().map(a=>[a.title,a.category,a.date,a.author,a.content])];
+    const csv='\uFEFF'+rows.map(r=>r.map(escCSV).join(',')).join('\r\n');
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');
+    a.href=url;a.download='bao-cao-bai-viet-mttq-tan-an.csv';a.click();URL.revokeObjectURL(url);
+  });
+  $('#v3-save-api').addEventListener('click',()=>{
+    const value=$('#v3-api-url').value.trim();
+    if(value&&!/^https:\/\/[^ ]+$/i.test(value)){alert('Địa chỉ API cần bắt đầu bằng https://');return}
+    localStorage.setItem('mttq_tanan_api_url',value);
+    $('#v3-api-status').textContent=value?'Đã lưu địa chỉ API trên trình duyệt. Chưa có kết nối cho đến khi máy chủ API được triển khai.':'Đã xóa địa chỉ API đã lưu.';
+    toastV3('Đã lưu cấu hình trên thiết bị');
+  });
+  const savedApi=localStorage.getItem('mttq_tanan_api_url');if(savedApi)$('#v3-api-url').value=savedApi;
+
+  function openAdmin(){modal.classList.add('open');document.body.style.overflow='hidden';stats();renderArticleAdmin();renderEvents();}
+  function closeAdmin(){modal.classList.remove('open');document.body.style.overflow='';}
+  $('#v3-open-admin').addEventListener('click',openAdmin);$('#v3-close-admin').addEventListener('click',closeAdmin);
+  modal.addEventListener('click',e=>{if(e.target===modal)closeAdmin()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeAdmin()});
+  $$('.v3-tab').forEach(tab=>tab.addEventListener('click',()=>{
+    $$('.v3-tab').forEach(t=>t.classList.toggle('active',t===tab));
+    $$('.v3-page').forEach(page=>page.classList.toggle('hidden',page.dataset.page!==tab.dataset.tab));
+  }));
+  stats();
+})();
+</script>
+
 </body>
 </html>
